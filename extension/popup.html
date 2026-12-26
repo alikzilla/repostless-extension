@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <title>Repostless: сборщик репостов</title>
+    <style>
+      :root { color-scheme: light dark; }
+      body { box-sizing: border-box; width: 280px; margin: 0; padding: 16px; font: 14px/1.4 system-ui, sans-serif; }
+      label { display: block; margin-bottom: 8px; font-weight: 600; }
+      input, button { box-sizing: border-box; width: 100%; min-height: 40px; border-radius: 9px; font: inherit; }
+      input { padding: 0 12px; border: 1px solid GrayText; }
+      button { margin-top: 8px; border: 0; background: #d81f49; color: #fff; font-weight: 600; cursor: pointer; }
+      button:hover { background: #bd163c; }
+      button:focus-visible { outline: 2px solid; outline-offset: 2px; }
+      p { margin: 8px 0 0; } p:empty { display: none; }
+    </style>
+  </head>
+  <body>
+    <form>
+      <label for="nick">Чьи репосты собрать?</label>
+      <input id="nick" placeholder="@ник или ссылка на профиль" autocomplete="off" spellcheck="false" autofocus>
+      <button>Собрать все репосты</button>
+      <p role="alert"></p>
+    </form>
+    <script src="popup.js"></script>
+  </body>
+</html>

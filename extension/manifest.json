@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "name": "Repostless: сборщик репостов",
+  "version": "1.1.1",
+  "description": "Собирает все репосты открытого профиля TikTok и сохраняет их в таблицу или JSON. Передаёт посты игре Repostless.",
+  "minimum_chrome_version": "120",
+  "action": {
+    "default_title": "Собрать репосты",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.tiktok.com/*"
+      ],
+      "js": [
+        "capture.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://www.tiktok.com/*"
+      ],
+      "js": [
+        "parse.js",
+        "panel.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://*.workers.dev/*",
+        "http://localhost/*"
+      ],
+      "js": [
+        "bridge.js"
+      ],
+      "run_at": "document_start",
+      "include_globs": [
+        "https://repostless.*",
+        "http://localhost*"
+      ]
+    }
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
+}

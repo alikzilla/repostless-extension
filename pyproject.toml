@@ -1,0 +1,23 @@
+[project]
+name = "repostless-extension"
+version = "0.1.0"
+description = "Репосты, лайки и видео TikTok-профиля в JSON через настоящий Chrome"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["websockets>=14"]
+
+[project.scripts]
+repostless-extension = "repostless_extension.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "playwright==1.65.3",
+    "pytest>=8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

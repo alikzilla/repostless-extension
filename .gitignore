@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.pytest_cache/
+dist/
+# Собранные данные и профиль браузера в репозиторий не попадают
+/out/
+/*.json
+chrome-profile/
+.env
+.DS_Store
