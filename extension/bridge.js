@@ -2,11 +2,11 @@
 window.addEventListener('message', async ({ source, data }) => {
   if (source !== window || data?.to !== 'repost-collector') return;
   if (data.e === 'ping') {
-    window.postMessage({ from: 'repost-collector', e: 'ready', protocol: 1 }, location.origin);
+    window.postMessage({ from: 'repost-collector', e: 'ready', protocol: 2 }, location.origin);
     return;
   }
   try {
-    const answer = await chrome.runtime.sendMessage({ e: data.e, nick: data.nick, tabId: data.tabId });
+    const answer = await chrome.runtime.sendMessage({ e: data.e, nick: data.nick, tabId: data.tabId, limits: data.limits });
     if (answer) window.postMessage({ from: 'repost-collector', ...answer }, location.origin);
   } catch {
     // Расширение обновили, а страницу нет.

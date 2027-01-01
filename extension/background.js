@@ -3,8 +3,10 @@
 async function handle(message, tab) {
   if (message.e === 'open') {
     if (!/^[\w.]{1,32}$/.test(message.nick)) return null;
+    // Сколько собирать, вкладка узнаёт из адреса. Старая страница игры количества не присылает.
+    const count = (name) => (Number.isInteger(message.limits?.[name]) ? `&${name}=${message.limits[name]}` : '');
     const opened = await chrome.tabs.create({
-      url: `https://www.tiktok.com/@${message.nick}#repostless=${tab.id}`,
+      url: `https://www.tiktok.com/@${message.nick}#repostless=${tab.id}${count('reposts')}${count('likes')}`,
       openerTabId: tab.id,
       active: true,
     });
