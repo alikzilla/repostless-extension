@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Repostless: сборщик репостов",
-  "version": "1.1.1",
-  "description": "Собирает все репосты открытого профиля TikTok и сохраняет их в таблицу или JSON. Передаёт посты игре Repostless.",
+  "version": "1.2.0",
+  "description": "Собирает репосты открытого профиля TikTok, все или сколько нужно, и сохраняет их в таблицу или JSON. Передаёт посты игре Repostless.",
   "minimum_chrome_version": "120",
   "action": {
     "default_title": "Собрать репосты",

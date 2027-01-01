@@ -162,14 +162,14 @@ def test_popup_opens_profile(context, page):
     opened.value.close()
 
 
-def collect_for_game(context, nick):
+def collect_for_game(context, nick, limits=None):
     """Страница ведущего просит собрать ник; возвращает всё, что ей ответило расширение."""
     host = context.new_page()
     host.goto(SITE)
     host.evaluate("ask({ e: 'ping' })")
     host.wait_for_function("got.some(m => m.e === 'ready')")
     with context.expect_page() as opened:
-        host.evaluate("nick => ask({ e: 'open', nick })", nick)
+        host.evaluate("m => ask({ e: 'open', ...m })", {"nick": nick, **({"limits": limits} if limits else {})})
     tab = opened.value
     tab.wait_for_url("**/@*#repostless=*", wait_until="commit")
     url = tab.url
@@ -191,10 +191,38 @@ def test_game_gets_reposts_and_likes(context):
     result = got[-1]["result"]
     posts = {m["post"]["id"]: m for m in got if m["e"] == "post"}
     assert result == {"status": "ok", "sources": {"reposts": "ok", "likes": "ok"}, "profile": {"nickname": "Имя", "avatar": ""}}
-    # 40 репостов минус одно видео, которое нельзя встроить, плюс лайкнутый фото-пост; битый фото-пост выпал.
-    assert "1" not in posts and "902" not in posts and len(posts) == 40
+    # Без количества берём по 40. Видео, которое нельзя встроить, и битый фото-пост выпали.
+    assert "1" not in posts and "902" not in posts and 40 <= len(posts) <= 41
     assert posts["0"]["post"]["kind"] == "repost" and posts["901"]["post"]["kind"] == "like"
     assert posts["901"]["media"]["images"] == ["data:image/jpeg;base64,anBn"]
+
+
+def test_game_collects_only_what_was_asked(context):
+    got = collect_for_game(context, "ann", {"reposts": 15, "likes": 1})
+    posts = [m["post"] for m in got if m["e"] == "post"]
+    # Вместо видео, которое нельзя встроить, взят следующий загруженный пост: ровно 15, а не 14.
+    assert sum(p["kind"] == "repost" for p in posts) == 15 and "1" not in {p["id"] for p in posts}
+    assert [p["id"] for p in posts if p["kind"] == "like"] == ["901"]
+    progress = [(m["reposts"], m["likes"]) for m in got if m["e"] == "progress"]
+    assert progress == sorted(progress) and progress[-1] == (15, 1)
+
+
+def test_game_without_likes_does_not_open_them(context):
+    got = collect_for_game(context, "ann", {"reposts": 5, "likes": 0})
+    assert got[-1]["result"]["sources"] == {"reposts": "ok"}
+    assert [m["post"]["kind"] for m in got if m["e"] == "post"] == ["repost"] * 5
+
+
+def test_button_collects_given_number(page):
+    page.goto("https://www.tiktok.com/@ann")
+    page.get_by_label("Сколько репостов").fill("25")
+    page.get_by_role("button", name="Собрать 25").click()
+    expect(page.get_by_text("Готово: 25")).to_be_visible(timeout=15000)
+    _, text = download(page, "JSON")
+    data = json.loads(text)
+    assert data["count"] == len(data["reposts"]) == 25 and data["complete"] is False
+    page.get_by_role("button", name="Ещё").click()
+    expect(page.get_by_text("Готово: 50")).to_be_visible(timeout=15000)
 
 
 @pytest.mark.parametrize("nick, status", [("ghost", "not_found"), ("guest", "ok"), ("blocked", "ok")])

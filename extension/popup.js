@@ -1,4 +1,4 @@
-const input = document.querySelector('input');
+const input = document.querySelector('#nick');
 
 document.querySelector('form').addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -8,6 +8,7 @@ document.querySelector('form').addEventListener('submit', async (event) => {
     document.querySelector('p').textContent = 'Нужен ник или ссылка вида tiktok.com/@ник.';
     return;
   }
-  await chrome.tabs.create({ url: `https://www.tiktok.com/@${nick}#collect-reposts` });
+  const count = document.querySelector('#count').value;
+  await chrome.tabs.create({ url: `https://www.tiktok.com/@${nick}#collect-reposts${count && `=${count}`}` });
   window.close();
 });

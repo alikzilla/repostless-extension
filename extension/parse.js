@@ -1,4 +1,7 @@
 // Ответ TikTok → посты, посты → файлы. Формат поста такой же, как в src/repostless_extension/parse.py.
+/** Больше с одной вкладки игра не берёт: партия — до 8 постов на человека. */
+const GAME_POSTS = 40;
+
 const toInt = (value) => Math.trunc(Number(value)) || 0;
 const firstUrl = (image) => image?.imageURL?.urlList?.[0] ?? '';
 
@@ -100,6 +103,20 @@ const toGamePost = (post, kind) => ({
   createTime: post.created_at,
   stats: { likes: post.stats.likes, comments: post.stats.comments, saves: post.stats.saves, shares: post.stats.shares },
 });
+
+/** Задание игры из адреса вкладки: `repostless=12&reposts=20&likes=10`. null — это не игра. */
+function parseGame(text) {
+  const params = new URLSearchParams(text ?? '');
+  if (!/^\d+$/.test(params.get('repostless') ?? '')) return null;
+  const limit = (name) => {
+    const value = params.get(name) ?? '';
+    return /^\d{1,6}$/.test(value) ? Math.min(Number(value), GAME_POSTS) : GAME_POSTS;
+  };
+  return { host: Number(params.get('repostless')), limits: { reposts: limit('reposts'), likes: limit('likes') } };
+}
+
+/** Сколько постов собрать. Пусто или не число — все. */
+const parseLimit = (text) => (/^[1-9]\d{0,5}$/.test(text ?? '') ? Number(text) : Infinity);
 
 /** Общий итог по вкладкам: хоть одна дала посты — ok, иначе самое понятное объяснение. */
 function combineStatus(statuses) {
